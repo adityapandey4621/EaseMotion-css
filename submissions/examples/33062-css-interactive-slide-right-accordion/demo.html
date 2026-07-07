@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide-Right Accordion - Interactive Interface</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="interactive-layout">
+        
+        <header class="app-header">
+            <div class="glow-orb"></div>
+            <h1>System Configuration</h1>
+            <p>Select a module to expand its interactive configuration panel.</p>
+        </header>
+
+        <main class="accordion-container">
+            
+            <div class="slide-accordion">
+                
+                <!-- Module 1: AI Integration -->
+                <div class="accordion-item">
+                    <input type="radio" name="interactive-accordion" id="module-1" class="accordion-toggle" aria-hidden="true" checked>
+                    
+                    <label for="module-1" class="accordion-trigger" tabindex="0">
+                        <div class="trigger-content">
+                            <span class="index">01</span>
+                            <span class="title">AI Integration Engine</span>
+                        </div>
+                        <div class="chevron-wrapper">
+                            <svg class="chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </div>
+                        <!-- Animated border bottom that slides right on active -->
+                        <div class="active-border"></div>
+                    </label>
+
+                    <div class="accordion-content">
+                        <div class="content-inner">
+                            <div class="slide-content-block">
+                                <p class="description">Configure the primary artificial intelligence hooks, webhook endpoints, and token generation parameters for the core engine.</p>
+                                
+                                <div class="config-grid">
+                                    <div class="config-card">
+                                        <div class="card-icon">⚡</div>
+                                        <h4>Fast Inference</h4>
+                                        <p>Prioritize latency over deep reasoning.</p>
+                                        <button class="action-btn">Enable</button>
+                                    </div>
+                                    <div class="config-card">
+                                        <div class="card-icon">🧠</div>
+                                        <h4>Deep Reasoning</h4>
+                                        <p>Maximum context window and precision.</p>
+                                        <button class="action-btn active">Active</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 2: Data Pipeline -->
+                <div class="accordion-item">
+                    <input type="radio" name="interactive-accordion" id="module-2" class="accordion-toggle" aria-hidden="true">
+                    
+                    <label for="module-2" class="accordion-trigger" tabindex="0">
+                        <div class="trigger-content">
+                            <span class="index">02</span>
+                            <span class="title">Data Pipeline Streams</span>
+                        </div>
+                        <div class="chevron-wrapper">
+                            <svg class="chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </div>
+                        <div class="active-border"></div>
+                    </label>
+
+                    <div class="accordion-content">
+                        <div class="content-inner">
+                            <div class="slide-content-block">
+                                <p class="description">Manage high-throughput data streams, ETL processes, and real-time socket connections for incoming analytics.</p>
+                                
+                                <ul class="stream-list">
+                                    <li>
+                                        <span class="status online"></span>
+                                        <strong>Production Stream A</strong>
+                                        <span class="throughput">1.2 TB/s</span>
+                                    </li>
+                                    <li>
+                                        <span class="status online"></span>
+                                        <strong>Production Stream B</strong>
+                                        <span class="throughput">0.8 TB/s</span>
+                                    </li>
+                                    <li>
+                                        <span class="status offline"></span>
+                                        <strong>Staging Stream (Paused)</strong>
+                                        <span class="throughput">0 TB/s</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 3: Security & Auth -->
+                <div class="accordion-item">
+                    <input type="radio" name="interactive-accordion" id="module-3" class="accordion-toggle" aria-hidden="true">
+                    
+                    <label for="module-3" class="accordion-trigger" tabindex="0">
+                        <div class="trigger-content">
+                            <span class="index">03</span>
+                            <span class="title">Security & Authentication</span>
+                        </div>
+                        <div class="chevron-wrapper">
+                            <svg class="chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </div>
+                        <div class="active-border"></div>
+                    </label>
+
+                    <div class="accordion-content">
+                        <div class="content-inner">
+                            <div class="slide-content-block">
+                                <p class="description">Review access logs, manage API keys, and update JWT expiration rules across the cluster.</p>
+                                
+                                <div class="form-layout">
+                                    <div class="input-row">
+                                        <label>Session Timeout (mins)</label>
+                                        <input type="number" value="15" class="glass-input">
+                                    </div>
+                                    <div class="input-row">
+                                        <label>Strict IP Whitelisting</label>
+                                        <div class="toggle">
+                                            <input type="checkbox" id="ip-toggle" class="css-toggle" checked>
+                                            <label for="ip-toggle" class="toggle-track"></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

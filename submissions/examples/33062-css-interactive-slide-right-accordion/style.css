@@ -1,0 +1,432 @@
+/* Custom CSS Properties for Interactive Slide-Right Accordion */
+:root {
+    --slide-timing: 0.6s;
+    --slide-easing: cubic-bezier(0.2, 0.8, 0.2, 1); /* Snappy bouncy out */
+    
+    /* Interactive Interface Theme */
+    --bg-base: #0f172a; /* Deep slate */
+    --bg-surface: rgba(30, 41, 59, 0.7); /* Glass slate */
+    --bg-surface-hover: rgba(51, 65, 85, 0.8);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    
+    --accent-gradient: linear-gradient(90deg, #38bdf8, #818cf8);
+    --accent-glow: rgba(56, 189, 248, 0.5);
+    
+    --border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Base Layout Resets */
+body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow-x: hidden;
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+/* Background ambient glow effect */
+body::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(129, 140, 248, 0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.interactive-layout {
+    width: 100%;
+    max-width: 800px;
+    position: relative;
+    z-index: 10;
+}
+
+.app-header {
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+.glow-orb {
+    width: 40px;
+    height: 40px;
+    background: var(--accent-gradient);
+    border-radius: 50%;
+    filter: blur(10px);
+    position: absolute;
+    left: -15px;
+    top: -10px;
+    opacity: 0.7;
+}
+
+.app-header h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem 0;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+}
+
+.app-header p {
+    color: var(--text-secondary);
+    font-size: 1.125rem;
+    margin: 0;
+}
+
+/* --- Pure CSS Slide-Right Accordion Architecture --- */
+
+.slide-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.accordion-item {
+    background-color: var(--bg-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.accordion-item:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Hide radio controllers globally */
+.accordion-toggle {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+
+/* Accordion Trigger (Label) */
+.accordion-trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 2rem;
+    cursor: pointer;
+    user-select: none;
+    z-index: 10;
+}
+
+.trigger-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    /* Translate container initially slightly left */
+    transform: translateX(0);
+    transition: transform var(--slide-timing) var(--slide-easing);
+}
+
+.index {
+    font-family: monospace;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.chevron-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s;
+}
+
+/* The Animated Slide-Right active border line */
+.active-border {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    height: 2px;
+    background: var(--accent-gradient);
+    box-shadow: 0 -2px 10px var(--accent-glow);
+    transition: width var(--slide-timing) var(--slide-easing);
+}
+
+/* Accordion Content Wrapper */
+.accordion-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    /* Note: grid transition handles the vertical height smoothly */
+    transition: grid-template-rows var(--slide-timing) var(--slide-easing),
+                opacity calc(var(--slide-timing) * 0.8) ease;
+}
+
+.content-inner {
+    overflow: hidden;
+}
+
+/* The internal block that performs the horizontal slide-right */
+.slide-content-block {
+    padding: 0 2rem 2rem 5rem; /* Indent content to align with title */
+    /* Start position: offset to the left */
+    transform: translateX(-40px);
+    transition: transform var(--slide-timing) var(--slide-easing);
+}
+
+/* --- Interactive Expand States (The Slide-Right Logic) --- */
+
+/* Radio Checked state -> Open Accordion Content via Grid */
+.accordion-toggle:checked ~ .accordion-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+/* Radio Checked state -> Slide the inner content horizontally to the right (into place) */
+.accordion-toggle:checked ~ .accordion-content .slide-content-block {
+    transform: translateX(0);
+}
+
+/* Radio Checked state -> Slide the active border across the bottom */
+.accordion-toggle:checked ~ .accordion-trigger .active-border {
+    width: 100%;
+}
+
+/* Radio Checked state -> Slide the title slightly right to show active status */
+.accordion-toggle:checked ~ .accordion-trigger .trigger-content {
+    transform: translateX(10px);
+}
+.accordion-toggle:checked ~ .accordion-trigger .title {
+    color: #38bdf8;
+}
+.accordion-toggle:checked ~ .accordion-trigger .index {
+    color: #818cf8;
+}
+
+/* Checked state -> Rotate chevron (sliding it visually by rotating 90deg right) */
+.accordion-toggle:checked ~ .accordion-trigger .chevron-wrapper {
+    transform: rotate(90deg);
+    color: #38bdf8;
+}
+
+/* Parent container hover styling for active state */
+.accordion-item:has(.accordion-toggle:checked) {
+    background-color: rgba(30, 41, 59, 0.9);
+    border-color: rgba(129, 140, 248, 0.3);
+}
+
+/* Accessibility Focus Visuals */
+.accordion-toggle:focus-visible ~ .accordion-trigger {
+    outline: 2px solid #818cf8;
+    outline-offset: -2px;
+    border-radius: 12px;
+}
+
+/* --- Interactive Interface Internal Content Styles --- */
+
+.description {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    font-size: 1.05rem;
+}
+
+/* Grid Layout for config cards */
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.config-card {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.config-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.4);
+}
+
+.card-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.config-card h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+}
+
+.config-card p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0 0 1.5rem 0;
+    flex-grow: 1;
+}
+
+.action-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.action-btn.active {
+    background: var(--accent-gradient);
+    border: none;
+    box-shadow: 0 0 15px var(--accent-glow);
+}
+
+/* Stream List */
+.stream-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.stream-list li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(15, 23, 42, 0.4);
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.status {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+.status.online {
+    background-color: #10b981;
+    box-shadow: 0 0 8px #10b981;
+}
+.status.offline {
+    background-color: #ef4444;
+}
+
+.stream-list strong {
+    flex-grow: 1;
+    font-weight: 500;
+}
+
+.throughput {
+    font-family: monospace;
+    color: var(--text-secondary);
+}
+
+/* Form Layout */
+.form-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 400px;
+}
+
+.input-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.input-row label {
+    font-weight: 500;
+}
+
+.glass-input {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    width: 100px;
+    text-align: right;
+    font-family: monospace;
+}
+
+.glass-input:focus {
+    outline: none;
+    border-color: #38bdf8;
+}
+
+/* CSS Toggle Switch */
+.css-toggle {
+    display: none;
+}
+.toggle-track {
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.toggle-track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    background: var(--text-secondary);
+    border-radius: 50%;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s;
+}
+.css-toggle:checked + .toggle-track {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: #38bdf8;
+}
+.css-toggle:checked + .toggle-track::after {
+    transform: translateX(20px);
+    background: #38bdf8;
+    box-shadow: 0 0 10px var(--accent-glow);
+}
