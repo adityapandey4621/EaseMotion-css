@@ -1,0 +1,364 @@
+/* Custom CSS Properties for Pulse-Active Cyberpunk Accordion */
+:root {
+    /* Pulse Animation Parameters */
+    --pulse-duration: 1.5s;
+    --pulse-easing: ease-in-out;
+    
+    /* Layout Expand Parameters */
+    --expand-timing: 0.3s;
+    --expand-easing: cubic-bezier(0.1, 0.9, 0.2, 1); /* Snappy tech curve */
+    
+    /* Cyberpunk Theme */
+    --bg-void: #050505;
+    --bg-panel: #111111;
+    --bg-panel-hover: #1a1a1a;
+    
+    --text-primary: #e0e0e0;
+    --text-muted: #555555;
+    
+    /* Cyberpunk Neons */
+    --neon-yellow: #fcee0a;
+    --neon-cyan: #00f0ff;
+    --neon-magenta: #ff003c;
+}
+
+/* Base Layout Resets */
+body {
+    margin: 0;
+    font-family: 'Courier New', Courier, monospace; /* Classic terminal feel */
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    line-height: 1.4;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 3rem 1rem;
+    overflow-x: hidden;
+    /* Grid background */
+    background-image: linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+.cyberpunk-layout {
+    width: 100%;
+    max-width: 600px;
+    z-index: 10;
+}
+
+.cyber-header {
+    margin-bottom: 2rem;
+    border-bottom: 2px solid var(--neon-cyan);
+    padding-bottom: 0.5rem;
+    position: relative;
+}
+
+.cyber-header::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    right: 0;
+    width: 40px;
+    height: 10px;
+    background-color: var(--neon-cyan);
+    clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.cyber-header h1 {
+    font-size: 2.5rem;
+    font-weight: 900;
+    margin: 0;
+    text-transform: uppercase;
+    color: #fff;
+    letter-spacing: 2px;
+}
+
+.cyber-header p {
+    color: var(--neon-cyan);
+    margin: 0.5rem 0 0 0;
+    font-size: 0.9rem;
+}
+
+/* Simple CSS Glitch Effect for Title */
+.glitch {
+    position: relative;
+}
+.glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.8;
+}
+.glitch::before {
+    left: 2px;
+    text-shadow: -2px 0 var(--neon-magenta);
+    clip: rect(24px, 550px, 90px, 0);
+    animation: glitch-anim 3s infinite linear alternate-reverse;
+}
+.glitch::after {
+    left: -2px;
+    text-shadow: -2px 0 var(--neon-cyan);
+    clip: rect(85px, 550px, 140px, 0);
+    animation: glitch-anim 2s infinite linear alternate-reverse;
+}
+@keyframes glitch-anim {
+    0% { clip: rect(10px, 9999px, 44px, 0); }
+    20% { clip: rect(66px, 9999px, 77px, 0); }
+    40% { clip: rect(15px, 9999px, 80px, 0); }
+    60% { clip: rect(89px, 9999px, 12px, 0); }
+    80% { clip: rect(44px, 9999px, 98px, 0); }
+    100% { clip: rect(22px, 9999px, 55px, 0); }
+}
+
+/* --- Pure CSS Pulse-Active Accordion Architecture --- */
+
+.pulse-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Theming Setup */
+.theme-yellow { --theme-color: var(--neon-yellow); }
+.theme-cyan { --theme-color: var(--neon-cyan); }
+.theme-magenta { --theme-color: var(--neon-magenta); }
+
+.accordion-item {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--text-muted);
+    /* Cyberpunk chamfered corner cut */
+    clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+    position: relative;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.accordion-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    /* Simulated border via box-shadow since clip-path cuts real borders */
+    box-shadow: inset 0 0 0 1px var(--text-muted);
+    pointer-events: none;
+    transition: box-shadow 0.2s ease;
+}
+
+.accordion-item:hover {
+    background-color: var(--bg-panel-hover);
+}
+.accordion-item:hover::before {
+    box-shadow: inset 0 0 0 1px var(--theme-color);
+}
+
+/* Hide radio controllers globally */
+.accordion-toggle {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+
+/* Accordion Trigger (Label) */
+.accordion-trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    user-select: none;
+    z-index: 10;
+}
+
+.trigger-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    background-color: var(--text-muted);
+    transform: rotate(45deg); /* Diamond shape */
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-primary);
+    transition: color 0.3s ease;
+}
+
+.hex-badge {
+    font-size: 0.75rem;
+    color: var(--bg-void);
+    background-color: var(--text-muted);
+    padding: 0.2rem 0.5rem;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+/* Accordion Content Wrapper */
+.accordion-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--expand-timing) var(--expand-easing),
+                opacity calc(var(--expand-timing) * 0.8) ease;
+}
+
+.content-inner {
+    overflow: hidden;
+}
+
+/* --- Interactive Expand States & Pulse-Active Animation --- */
+
+/* Radio Checked state -> Open Accordion Content via Grid */
+.accordion-toggle:checked ~ .accordion-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+/* Checked state -> Change Colors to Theme Color */
+.accordion-item:has(.accordion-toggle:checked) {
+    background-color: #0a0a0a;
+}
+.accordion-item:has(.accordion-toggle:checked)::before {
+    box-shadow: inset 0 0 0 2px var(--theme-color);
+}
+.accordion-toggle:checked ~ .accordion-trigger .title {
+    color: var(--theme-color);
+    text-shadow: 0 0 5px rgba(var(--theme-color), 0.5);
+}
+.accordion-toggle:checked ~ .accordion-trigger .hex-badge {
+    background-color: var(--theme-color);
+}
+
+/* The core Pulse-Active Keyframes */
+@keyframes cyber-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(var(--theme-color), 0.7); background-color: var(--theme-color); }
+    50% { box-shadow: 0 0 15px 5px rgba(var(--theme-color), 0); background-color: #fff; }
+    100% { box-shadow: 0 0 0 0 rgba(var(--theme-color), 0); background-color: var(--theme-color); }
+}
+
+@keyframes bar-pulse {
+    0% { opacity: 0.3; }
+    50% { opacity: 1; box-shadow: 0 0 15px var(--theme-color); }
+    100% { opacity: 0.3; }
+}
+
+/* Checked state -> Trigger Pulse on Indicator */
+.accordion-toggle:checked ~ .accordion-trigger .status-indicator {
+    animation: cyber-pulse var(--pulse-duration) var(--pulse-easing) infinite;
+}
+
+/* Checked state -> Trigger Pulse on decorative vertical bar */
+.accordion-toggle:checked ~ .accordion-content .pulse-bar {
+    animation: bar-pulse var(--pulse-duration) var(--pulse-easing) infinite;
+}
+
+/* Accessibility Focus Visuals */
+.accordion-toggle:focus-visible ~ .accordion-trigger {
+    outline: 2px dashed var(--theme-color);
+    outline-offset: 4px;
+}
+
+/* --- Cyberpunk Internal Content Styles --- */
+
+.cyber-block {
+    padding: 0 1.5rem 1.5rem 1.5rem;
+    display: flex;
+    gap: 1.5rem;
+}
+
+.pulse-bar {
+    width: 4px;
+    background-color: var(--theme-color);
+    flex-shrink: 0;
+    /* Animation applied via active state above */
+}
+
+.block-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sys-text {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+.sys-text.warning { color: var(--neon-yellow); }
+.sys-text.alert { color: var(--neon-magenta); }
+.sys-text.right-align { text-align: right; }
+
+.data-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background-color: var(--theme-color);
+    border: 1px solid var(--theme-color);
+    margin-top: 0.5rem;
+}
+
+.data-cell {
+    background-color: #0a0a0a;
+    padding: 0.5rem;
+    font-size: 0.85rem;
+    text-align: center;
+}
+.data-cell.alert {
+    background-color: rgba(255, 0, 60, 0.2);
+    color: var(--neon-magenta);
+}
+
+.progress-bar {
+    height: 10px;
+    background-color: #222;
+    border: 1px solid var(--text-muted);
+    width: 100%;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--neon-cyan);
+    box-shadow: 0 0 10px var(--neon-cyan);
+}
+
+.cyber-btn {
+    background-color: var(--theme-color);
+    color: var(--bg-void);
+    border: none;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    margin-top: 0.5rem;
+    align-self: flex-start;
+    transition: transform 0.1s ease;
+}
+
+.cyber-btn:hover {
+    filter: brightness(1.2);
+}
+.cyber-btn:active {
+    transform: scale(0.98);
+}
+.cyber-btn.alert {
+    background-color: var(--neon-magenta);
+}
